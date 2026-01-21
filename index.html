@@ -2,418 +2,407 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>AirLink</title>
-    
-    <!-- Meta per integrazione iOS -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="mobile-web-app-capable" content="yes">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>AirLink Pro - iOS 26</title>
+    <!-- Favicon SVG in Base64 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23007AFF%22/><path d=%22M50 25v50M30 45l20-20 20 20%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.39/build/spline-viewer.js"></script>
     <style>
         :root {
             --apple-blue: #007AFF;
-            --apple-green: #34C759;
-            --apple-red: #FF3B30;
-            --glass-bg: rgba(25, 25, 27, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --apple-green: #30D158;
+            --glass: rgba(15, 15, 17, 0.55);
+            --border: rgba(255, 255, 255, 0.08);
             --ios-curve: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            outline: none;
         }
 
         body, html {
             margin: 0; padding: 0;
             height: 100%; width: 100%;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            font-family: -apple-system, "SF Pro Display", system-ui;
             background: #000;
-            color: white;
+            color: #fff;
             overflow: hidden;
-            display: flex; justify-content: center; align-items: center;
-        }
-
-        #space-canvas {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1;
-        }
-
-        /* Overlay di Intro */
-        #intro-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: #000;
-            z-index: 100;
             display: flex;
             justify-content: center;
             align-items: center;
-            pointer-events: none;
-            transition: opacity 1.5s var(--ios-curve);
         }
 
-        /* Card Dinamica */
-        .glass-card {
-            width: 90%;
-            max-width: 320px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(40px) saturate(210%);
-            -webkit-backdrop-filter: blur(40px) saturate(210%);
-            border-radius: 50px;
-            padding: 40px 24px;
-            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
-            border: 1px solid var(--glass-border);
+        /* Intro con check dell'ID */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s var(--ios-curve), visibility 0.8s;
+        }
+
+        .intro-content {
             text-align: center;
-            transition: all 0.8s var(--ios-curve);
-            opacity: 0;
-            transform: scale(0.9) translateY(40px);
+            animation: breathe 3s infinite ease-in-out;
         }
 
-        .card-visible {
+        #intro-overlay h2 {
+            font-size: clamp(32px, 8vw, 42px);
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin: 0;
+        }
+
+        .loader-text {
+            font-size: 14px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.96); opacity: 0.7; }
+        }
+
+        /* Spline con Overclipping Totale */
+        .bg-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        spline-viewer {
+            width: 100%;
+            height: 140%; 
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* iOS 26 Glass Card Dinamica */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 400px;
+            background: var(--glass);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 0.5px solid var(--border);
+            border-radius: 48px;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+            opacity: 0;
+            transform: scale(0.9) translateY(30px);
+            transition: all 1.2s var(--ios-curve);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-container.active {
             opacity: 1;
             transform: scale(1) translateY(0);
         }
 
-        @media (min-width: 768px) {
-            .glass-card {
-                max-width: 350px;
-                padding: 50px 32px;
-            }
+        h1 { 
+            font-size: clamp(28px, 6vw, 34px); 
+            font-weight: 800; 
+            margin: 0 0 20px 0; 
+            letter-spacing: -1px;
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        h1 { font-weight: 700; font-size: 24px; margin: 0; letter-spacing: -0.04em; }
-        .subtitle { font-size: 13px; color: #a1a1a6; margin: 8px 0 30px 0; font-weight: 400; }
-
-        #qr-view { transition: opacity 0.6s var(--ios-curve); }
-
-        #qr-wrapper {
-            position: relative;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 35px;
-            margin-bottom: 25px;
-        }
-
-        #qr-container img, #qr-container canvas {
-            width: 180px !important;
-            height: 180px !important;
-            border-radius: 12px;
-        }
-
-        .apple-btn {
-            background: var(--apple-blue);
-            color: white; border: none;
-            padding: 18px; border-radius: 22px;
-            font-size: 16px; font-weight: 600;
-            width: 100%; cursor: pointer;
-            transition: all 0.4s var(--ios-curve);
-            display: flex; align-items: center; justify-content: center;
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .apple-btn:active { transform: scale(0.95); opacity: 0.8; }
-        
-        .apple-btn.secondary { 
-            background: rgba(255,255,255,0.08); 
-            color: var(--apple-blue); 
-            font-size: 14px;
-            margin-top: 10px;
-        }
-
-        .apple-btn.danger { 
-            background: rgba(255, 59, 48, 0.15); 
-            color: var(--apple-red); 
-            margin-top: 25px;
-        }
-
-        .flash-success {
-            animation: success-glow 1.2s var(--ios-curve);
-        }
-        @keyframes success-glow {
-            0% { border-color: var(--glass-border); }
-            50% { border-color: var(--apple-green); background: rgba(52, 199, 89, 0.05); }
-            100% { border-color: var(--glass-border); }
-        }
-
-        #file-interaction {
-            display: none;
-            animation: slide-up 0.8s var(--ios-curve);
-        }
-
-        @keyframes slide-up {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .file-drop-area {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px dashed rgba(255,255,255,0.1);
-            border-radius: 30px;
-            padding: 40px 15px;
+        /* QR Code Glassy */
+        #qr-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 18px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.06);
             margin-bottom: 20px;
-            color: #8e8e93;
-            font-size: 14px;
+            display: inline-flex;
+            align-self: center;
+            justify-content: center;
         }
 
-        #download-box {
-            background: var(--apple-blue);
-            padding: 20px; border-radius: 25px; margin-top: 30px;
-            color: white; text-decoration: none; font-weight: 600;
-            display: block; animation: pop 0.6s var(--ios-curve);
+        #qr-box canvas, #qr-box img {
+            filter: invert(1) brightness(1.7);
+            mix-blend-mode: screen;
+            width: clamp(130px, 35vw, 170px) !important;
+            height: clamp(130px, 35vw, 170px) !important;
+            border-radius: 20px;
         }
-        @keyframes pop { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-        .manual-section {
-            max-height: 0; opacity: 0; overflow: hidden;
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 20px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s var(--ios-curve);
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn-primary { background: #fff; color: #000; }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .btn-secondary { 
+            background: rgba(255,255,255,0.08); 
+            color: #fff; 
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .file-list {
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        .file-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 8px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .file-info { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+        .progress-bg { height: 4px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--apple-blue); width: 0%; transition: width 0.3s ease; }
+
+        #manual-zone {
+            width: 100%;
+            max-height: 0;
+            overflow: hidden;
             transition: all 0.6s var(--ios-curve);
+            opacity: 0;
         }
-        .manual-section.open { max-height: 250px; opacity: 1; margin-top: 20px; }
+        #manual-zone.open { max-height: 250px; opacity: 1; margin-top: 5px; }
 
-        .my-id-label {
-            font-size: 11px; color: #8e8e93; text-transform: uppercase;
-            letter-spacing: 0.05em; margin-bottom: 8px; display: block;
-        }
-        .my-id-display {
-            font-family: monospace; font-size: 14px; color: var(--apple-blue);
-            background: rgba(0, 122, 255, 0.1); padding: 8px;
-            border-radius: 10px; margin-bottom: 15px; display: inline-block;
-            word-break: break-all; width: 100%; box-sizing: border-box;
+        input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 8px;
         }
 
-        input[type="text"] {
-            width: 100%; padding: 18px; border-radius: 18px; border: none;
-            background: rgba(255,255,255,0.07); color: white;
-            text-align: center; margin-bottom: 10px; box-sizing: border-box;
-            font-size: 16px; outline: none;
+        #id-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.3);
+            font-family: 'SF Mono', monospace;
+            margin-top: 10px;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 10px;
+            word-break: break-all;
         }
+
+        .download-link { color: var(--apple-blue); text-decoration: none; font-weight: 700; font-size: 12px; }
     </style>
 </head>
 <body>
 
-    <div id="intro-overlay"></div>
-    <canvas id="space-canvas"></canvas>
+    <div id="intro-overlay">
+        <div class="intro-content">
+            <h2>AirLink</h2>
+            <div class="loader-text" id="loader-status">Sincronizzazione...</div>
+        </div>
+    </div>
 
-    <div class="glass-card" id="main-card">
+    <div class="bg-wrapper">
+        <spline-viewer url="https://prod.spline.design/haUG282dJqG7Gb1A/scene.splinecode"></spline-viewer>
+    </div>
+
+    <div class="main-container" id="main-card">
         <h1>AirLink</h1>
-        <div class="subtitle" id="status-text">In attesa</div>
 
-        <div id="qr-view">
-            <div id="qr-wrapper">
-                <div id="qr-container"></div>
+        <div id="setup-view">
+            <div id="qr-box">
+                <div id="qrcode"></div>
             </div>
-            <p style="font-size: 12px; color: #8e8e93; margin-bottom: 25px;">Scansiona per collegarti</p>
-            <button class="apple-btn secondary" onclick="toggleManual()">Inserisci ID Manualmente</button>
+            <button class="btn btn-secondary" onclick="toggleManual()">Connessione Manuale</button>
         </div>
 
-        <div id="file-interaction">
-            <div class="file-drop-area" onclick="document.getElementById('file-input').click()">
-                <span id="file-label-text">Tocca per scegliere un file</span>
-                <input type="file" id="file-input" style="display: none;">
-            </div>
-            <button id="send-btn" class="apple-btn" style="display: none;" onclick="sendFile()">Invia File</button>
-            <button class="apple-btn danger" onclick="disconnect()">Termina Sessione</button>
+        <div id="transfer-view" style="display:none; flex-direction: column;">
+            <div class="file-list" id="file-list"></div>
+            <button id="send-trigger" class="btn btn-primary" onclick="document.getElementById('file-input').click()">Seleziona File</button>
+            <button class="btn btn-primary" id="send-btn" style="display:none" onclick="sendFiles()">Invia Ora</button>
+            <button class="btn btn-secondary" onclick="location.reload()">Chiudi Sessione</button>
+            <input type="file" id="file-input" multiple style="display:none">
         </div>
 
-        <div id="download-area"></div>
-
-        <div class="manual-section" id="manual-ui">
-            <span class="my-id-label">Il tuo ID</span>
-            <div class="my-id-display" id="my-peer-id">Generazione...</div>
-            <input type="text" id="peer-id-input" placeholder="ID Destinatario">
-            <button class="apple-btn" onclick="connectToPeer()">Connetti</button>
+        <div id="manual-zone">
+            <input type="text" id="peer-id-input" placeholder="Incolla ID destinatario">
+            <button class="btn btn-secondary" onclick="connectToPeer()">Connetti</button>
+            <div id="id-label">Il tuo ID: --</div>
         </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('space-canvas');
-        const ctx = canvas.getContext('2d');
-        let stars = [];
-        let mode = 'intro'; // intro, cruise, warp
-        let warpProgress = 0;
-
-        function initStars() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            stars = [];
-            for(let i=0; i<200; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width - canvas.width/2,
-                    y: Math.random() * canvas.height - canvas.height/2,
-                    z: Math.random() * canvas.width,
-                    o: Math.random(),
-                    size: Math.random() * 2
-                });
-            }
-        }
-
-        function animate() {
-            ctx.fillStyle = "black";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-
-            stars.forEach(s => {
-                let k = 128 / s.z;
-                let px = s.x * k + centerX;
-                let py = s.y * k + centerY;
-
-                if (px >= 0 && px <= canvas.width && py >= 0 && py <= canvas.height) {
-                    let size = (1 - s.z / canvas.width) * s.size;
-                    let opacity = s.o;
-
-                    if (mode === 'warp') {
-                        // Effetto scia Star Wars
-                        ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.8})`;
-                        ctx.lineWidth = size;
-                        ctx.beginPath();
-                        ctx.moveTo(px, py);
-                        let prevK = 128 / (s.z + 40);
-                        ctx.lineTo(s.x * prevK + centerX, s.y * prevK + centerY);
-                        ctx.stroke();
-                    } else {
-                        ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
-                        ctx.beginPath();
-                        ctx.arc(px, py, size, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-
-                // Velocità basata sulla modalità
-                let speed = 2;
-                if (mode === 'intro') speed = 15;
-                if (mode === 'warp') speed = 45;
-                
-                s.z -= speed;
-
-                if (s.z <= 0) {
-                    s.z = canvas.width;
-                    s.x = Math.random() * canvas.width - canvas.width/2;
-                    s.y = Math.random() * canvas.height - canvas.height/2;
-                }
-            });
-
-            requestAnimationFrame(animate);
-        }
-
-        // --- Gestione Intro ---
-        window.onload = () => {
-            initStars();
-            animate();
-            
-            setTimeout(() => {
-                mode = 'cruise';
-                document.getElementById('intro-overlay').style.opacity = '0';
-                setTimeout(() => {
-                    document.getElementById('main-card').classList.add('card-visible');
-                }, 500);
-            }, 1000);
-        };
-
-        window.addEventListener('resize', initStars);
-
-        // --- P2P Engine ---
         const peer = new Peer();
         let conn;
+        let filesQueue = [];
+        let peerReady = false;
+
+        function hideIntro() {
+            if (!peerReady) return;
+            const overlay = document.getElementById('intro-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.visibility = 'hidden';
+                document.getElementById('main-card').classList.add('active');
+            }, 800);
+        }
 
         peer.on('open', (id) => {
-            document.getElementById('my-peer-id').innerText = id;
-            const url = `${window.location.href.split('?')[0]}?join=${id}`;
-            const qrContainer = document.getElementById("qr-container");
+            peerReady = true;
+            document.getElementById('loader-status').innerText = "Pronto";
+            document.getElementById('id-label').innerText = "Il tuo ID: " + id;
+            
+            const qrContainer = document.getElementById("qrcode");
             qrContainer.innerHTML = "";
+            
             new QRCode(qrContainer, {
-                text: url,
+                text: window.location.origin + window.location.pathname + "?peer=" + id,
                 width: 180,
                 height: 180,
-                colorDark : "#007AFF",
-                colorLight : "rgba(0,0,0,0)", 
-                correctLevel : QRCode.CorrectLevel.M
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
             });
 
             const params = new URLSearchParams(window.location.search);
-            if(params.get('join')) {
-                document.getElementById('peer-id-input').value = params.get('join');
-                startWarp();
-                setTimeout(connectToPeer, 1500);
+            if(params.get('peer')) {
+                document.getElementById('peer-id-input').value = params.get('peer');
+                setTimeout(connectToPeer, 500);
             }
+
+            setTimeout(hideIntro, 1200);
         });
 
         peer.on('connection', (c) => {
             conn = c;
-            startWarp();
-            setTimeout(initSession, 1200);
+            initTransfer();
+        });
+
+        peer.on('error', (err) => {
+            console.error(err);
+            document.getElementById('loader-status').innerText = "Errore Peer";
         });
 
         function connectToPeer() {
             const id = document.getElementById('peer-id-input').value;
             if(!id) return;
-            startWarp();
             conn = peer.connect(id);
-            conn.on('open', initSession);
+            conn.on('open', initTransfer);
         }
 
-        function startWarp() {
-            mode = 'warp';
-            document.getElementById('status-text').innerText = "Salto dimensionale...";
-        }
-
-        function stopWarp() {
-            mode = 'cruise';
-        }
-
-        function initSession() {
-            stopWarp();
-            const card = document.getElementById('main-card');
-            card.classList.add('flash-success');
-            document.getElementById('status-text').innerText = "Connesso";
-            document.getElementById('status-text').style.color = "var(--apple-green)";
-            
-            document.getElementById('qr-view').style.opacity = "0";
-            setTimeout(() => {
-                document.getElementById('qr-view').style.display = "none";
-                document.getElementById('file-interaction').style.display = "block";
-                document.getElementById('manual-ui').classList.remove('open');
-            }, 500);
+        function initTransfer() {
+            document.getElementById('setup-view').style.display = "none";
+            document.getElementById('manual-zone').classList.remove('open');
+            document.getElementById('transfer-view').style.display = "flex";
 
             conn.on('data', (data) => {
-                const url = URL.createObjectURL(new Blob([data.file], {type: data.type}));
-                document.getElementById('download-area').innerHTML = 
-                    `<a href="${url}" download="${data.name}" id="download-box">Scarica ${data.name}</a>`;
+                const blob = new Blob([data.file], { type: data.type });
+                const url = URL.createObjectURL(blob);
+                addFileToUI(data.name, url);
             });
-            conn.on('close', () => location.reload());
-        }
-
-        function toggleManual() {
-            document.getElementById('manual-ui').classList.toggle('open');
         }
 
         document.getElementById('file-input').onchange = (e) => {
-            if(e.target.files[0]) {
-                document.getElementById('file-label-text').innerText = e.target.files[0].name;
-                document.getElementById('send-btn').style.display = "flex";
+            filesQueue = Array.from(e.target.files);
+            if(filesQueue.length > 0) {
+                document.getElementById('send-btn').style.display = "block";
+                const list = document.getElementById('file-list');
+                list.innerHTML = "";
+                filesQueue.forEach((f, i) => {
+                    const card = document.createElement('div');
+                    card.className = 'file-card';
+                    card.innerHTML = `
+                        <div class="file-info">
+                            <span style="max-width:70%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${f.name}</span>
+                            <span id="label-${i}">Pronto</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill" id="bar-${i}"></div></div>
+                    `;
+                    list.appendChild(card);
+                });
             }
         };
 
-        function sendFile() {
-            const file = document.getElementById('file-input').files[0];
-            if(conn && conn.open) {
-                conn.send({file, name: file.name, type: file.type});
-                const btn = document.getElementById('send-btn');
-                btn.innerText = "Inviato";
-                btn.style.background = "var(--apple-green)";
-                setTimeout(() => {
-                    btn.innerText = "Invia File";
-                    btn.style.background = "var(--apple-blue)";
-                }, 2500);
+        async function sendFiles() {
+            const btn = document.getElementById('send-btn');
+            btn.disabled = true;
+            btn.innerText = "Invio in corso...";
+
+            for(let i=0; i < filesQueue.length; i++) {
+                const f = filesQueue[i];
+                const label = document.getElementById(`label-${i}`);
+                const bar = document.getElementById(`bar-${i}`);
+
+                let p = 0;
+                const interval = setInterval(() => {
+                    p += 10;
+                    if(p < 95) {
+                        bar.style.width = p + "%";
+                        label.innerText = p + "%";
+                    }
+                }, 50);
+
+                await conn.send({ file: f, name: f.name, type: f.type });
+
+                clearInterval(interval);
+                bar.style.width = "100%";
+                label.innerText = "Inviato";
+                bar.style.background = "var(--apple-green)";
             }
+            btn.innerText = "Inviato con successo";
+            btn.style.background = "var(--apple-green)";
         }
 
-        function disconnect() {
-            if(conn) conn.close();
-            location.reload();
+        function addFileToUI(name, url) {
+            const list = document.getElementById('file-list');
+            const card = document.createElement('div');
+            card.className = 'file-card';
+            card.innerHTML = `
+                <div class="file-info">
+                    <span style="max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${name}</span>
+                    <a href="${url}" download="${name}" class="download-link">SALVA</a>
+                </div>
+                <div class="progress-bg"><div class="progress-fill" style="width:100%; background:var(--apple-green)"></div></div>
+            `;
+            list.prepend(card);
+        }
+
+        function toggleManual() {
+            document.getElementById('manual-zone').classList.toggle('open');
         }
     </script>
 </body>
